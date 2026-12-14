@@ -353,7 +353,7 @@ def save_config_to_json(args, json_file):
             json.dump(config, f, indent=2)
         print(f'Configuration saved to: {json_file}')
 
-def print_image_info(infile, image, brief=False):
+def print_image_info(infile, image, brief=False, *, stream=None):
     """
     Print formatted image information including dimensions, spacing, orientation, and statistics.
     Supports 2D, 3D, and 4D images.
@@ -361,9 +361,13 @@ def print_image_info(infile, image, brief=False):
     Args:
         infile: Path to the image file
         image: SimpleITK image object
+        stream: Destination text stream; None retains stdout.
         brief: If True, print only brief summary (File, dim, pos, element size, Type of data).
                If False (default), print full detailed information.
     """
+    def emit(*values):
+        print(*values, file=stream)
+
     guard = '!-------------------------------------------------------------------------------'
     
     # Get basic image properties
@@ -382,31 +386,31 @@ def print_image_info(infile, image, brief=False):
     dim_str = f'{effective_ndim}D'
     
     # Print formatted information
-    print(guard)
-    print('!>')
-    print(f'!> File                                    {os.path.basename(infile)}')
+    emit(guard)
+    emit('!>')
+    emit(f'!> File                                    {os.path.basename(infile)}')
     
     # Format dimension-dependent lines based on actual dimensionality
     if actual_ndim == 2:
-        print(f'!> dim                            {size[0]:>8}  {size[1]:>8}')
+        emit(f'!> dim                            {size[0]:>8}  {size[1]:>8}')
     elif actual_ndim == 3:
-        print(f'!> dim                            {size[0]:>8}  {size[1]:>8}  {size[2]:>8}')
+        emit(f'!> dim                            {size[0]:>8}  {size[1]:>8}  {size[2]:>8}')
     else:  # 4D
-        print(f'!> dim                            {size[0]:>8}  {size[1]:>8}  {size[2]:>8}  {size[3]:>8}')
+        emit(f'!> dim                            {size[0]:>8}  {size[1]:>8}  {size[2]:>8}  {size[3]:>8}')
     
     if brief:
         # Brief mode: only essential fields
         if actual_ndim == 2:
-            print(f'!> pos                            {position[0]:>8}  {position[1]:>8}')
-            print(f'!> element size in mm             {spacing[0]:>8.4f}  {spacing[1]:>8.4f}')
+            emit(f'!> pos                            {position[0]:>8}  {position[1]:>8}')
+            emit(f'!> element size in mm             {spacing[0]:>8.4f}  {spacing[1]:>8.4f}')
         elif actual_ndim == 3:
-            print(f'!> pos                            {position[0]:>8}  {position[1]:>8}  {position[2]:>8}')
-            print(f'!> element size in mm             {spacing[0]:>8.4f}  {spacing[1]:>8.4f}  {spacing[2]:>8.4f}')
+            emit(f'!> pos                            {position[0]:>8}  {position[1]:>8}  {position[2]:>8}')
+            emit(f'!> element size in mm             {spacing[0]:>8.4f}  {spacing[1]:>8.4f}  {spacing[2]:>8.4f}')
         else:  # 4D
-            print(f'!> pos                            {position[0]:>8}  {position[1]:>8}  {position[2]:>8}  {position[3]:>8}')
-            print(f'!> element size in mm             {spacing[0]:>8.4f}  {spacing[1]:>8.4f}  {spacing[2]:>8.4f}  {spacing[3]:>8.4f}')
-        print(f'!> Type of data                            {image.GetPixelIDTypeAsString()}')
-        print('!>')
+            emit(f'!> pos                            {position[0]:>8}  {position[1]:>8}  {position[2]:>8}  {position[3]:>8}')
+            emit(f'!> element size in mm             {spacing[0]:>8.4f}  {spacing[1]:>8.4f}  {spacing[2]:>8.4f}  {spacing[3]:>8.4f}')
+        emit(f'!> Type of data                            {image.GetPixelIDTypeAsString()}')
+        emit('!>')
     else:
         # Full mode: all information
         direction = list(image.GetDirection())
@@ -473,66 +477,66 @@ def print_image_info(infile, image, brief=False):
         
         # Print dimension-dependent lines based on actual dimensionality
         if actual_ndim == 2:
-            print(f'!> off                            {"-":>8}  {"-":>8}')
-            print(f'!> pos                            {position[0]:>8}  {position[1]:>8}')
-            print(f'!> element size in mm             {spacing[0]:>8.4f}  {spacing[1]:>8.4f}')
-            print(f'!> phys dim in mm                 {phys_dim[0]:>8.4f}  {phys_dim[1]:>8.4f}')
-            print(f'!> origin in mm                   {origin[0]:>8.4f}  {origin[1]:>8.4f}')
-            print('!>')
-            print(f'!> Physical extent (mm):')
-            print(f'!>   min                          {phys_min[0]:>8.4f}  {phys_min[1]:>8.4f}')
-            print(f'!>   max                          {phys_max[0]:>8.4f}  {phys_max[1]:>8.4f}')
-            print('!>')
-            print(f'!> Direction matrix ({handedness}):')
-            print(f'!>   [{direction_matrix[0,0]:>7.4f}  {direction_matrix[0,1]:>7.4f}]')
-            print(f'!>   [{direction_matrix[1,0]:>7.4f}  {direction_matrix[1,1]:>7.4f}]')
+            emit(f'!> off                            {"-":>8}  {"-":>8}')
+            emit(f'!> pos                            {position[0]:>8}  {position[1]:>8}')
+            emit(f'!> element size in mm             {spacing[0]:>8.4f}  {spacing[1]:>8.4f}')
+            emit(f'!> phys dim in mm                 {phys_dim[0]:>8.4f}  {phys_dim[1]:>8.4f}')
+            emit(f'!> origin in mm                   {origin[0]:>8.4f}  {origin[1]:>8.4f}')
+            emit('!>')
+            emit(f'!> Physical extent (mm):')
+            emit(f'!>   min                          {phys_min[0]:>8.4f}  {phys_min[1]:>8.4f}')
+            emit(f'!>   max                          {phys_max[0]:>8.4f}  {phys_max[1]:>8.4f}')
+            emit('!>')
+            emit(f'!> Direction matrix ({handedness}):')
+            emit(f'!>   [{direction_matrix[0,0]:>7.4f}  {direction_matrix[0,1]:>7.4f}]')
+            emit(f'!>   [{direction_matrix[1,0]:>7.4f}  {direction_matrix[1,1]:>7.4f}]')
         elif actual_ndim == 3:
-            print(f'!> off                            {"-":>8}  {"-":>8}  {"-":>8}')
-            print(f'!> pos                            {position[0]:>8}  {position[1]:>8}  {position[2]:>8}')
-            print(f'!> element size in mm             {spacing[0]:>8.4f}  {spacing[1]:>8.4f}  {spacing[2]:>8.4f}')
-            print(f'!> phys dim in mm                 {phys_dim[0]:>8.4f}  {phys_dim[1]:>8.4f}  {phys_dim[2]:>8.4f}')
-            print(f'!> origin in mm                   {origin[0]:>8.4f}  {origin[1]:>8.4f}  {origin[2]:>8.4f}')
-            print('!>')
-            print(f'!> Physical extent (mm):')
-            print(f'!>   min                          {phys_min[0]:>8.4f}  {phys_min[1]:>8.4f}  {phys_min[2]:>8.4f}')
-            print(f'!>   max                          {phys_max[0]:>8.4f}  {phys_max[1]:>8.4f}  {phys_max[2]:>8.4f}')
-            print('!>')
-            print(f'!> Direction matrix ({handedness}):')
-            print(f'!>   [{direction_matrix[0,0]:>7.4f}  {direction_matrix[0,1]:>7.4f}  {direction_matrix[0,2]:>7.4f}]')
-            print(f'!>   [{direction_matrix[1,0]:>7.4f}  {direction_matrix[1,1]:>7.4f}  {direction_matrix[1,2]:>7.4f}]')
-            print(f'!>   [{direction_matrix[2,0]:>7.4f}  {direction_matrix[2,1]:>7.4f}  {direction_matrix[2,2]:>7.4f}]')
+            emit(f'!> off                            {"-":>8}  {"-":>8}  {"-":>8}')
+            emit(f'!> pos                            {position[0]:>8}  {position[1]:>8}  {position[2]:>8}')
+            emit(f'!> element size in mm             {spacing[0]:>8.4f}  {spacing[1]:>8.4f}  {spacing[2]:>8.4f}')
+            emit(f'!> phys dim in mm                 {phys_dim[0]:>8.4f}  {phys_dim[1]:>8.4f}  {phys_dim[2]:>8.4f}')
+            emit(f'!> origin in mm                   {origin[0]:>8.4f}  {origin[1]:>8.4f}  {origin[2]:>8.4f}')
+            emit('!>')
+            emit(f'!> Physical extent (mm):')
+            emit(f'!>   min                          {phys_min[0]:>8.4f}  {phys_min[1]:>8.4f}  {phys_min[2]:>8.4f}')
+            emit(f'!>   max                          {phys_max[0]:>8.4f}  {phys_max[1]:>8.4f}  {phys_max[2]:>8.4f}')
+            emit('!>')
+            emit(f'!> Direction matrix ({handedness}):')
+            emit(f'!>   [{direction_matrix[0,0]:>7.4f}  {direction_matrix[0,1]:>7.4f}  {direction_matrix[0,2]:>7.4f}]')
+            emit(f'!>   [{direction_matrix[1,0]:>7.4f}  {direction_matrix[1,1]:>7.4f}  {direction_matrix[1,2]:>7.4f}]')
+            emit(f'!>   [{direction_matrix[2,0]:>7.4f}  {direction_matrix[2,1]:>7.4f}  {direction_matrix[2,2]:>7.4f}]')
         else:  # 4D
-            print(f'!> off                            {"-":>8}  {"-":>8}  {"-":>8}  {"-":>8}')
-            print(f'!> pos                            {position[0]:>8}  {position[1]:>8}  {position[2]:>8}  {position[3]:>8}')
-            print(f'!> element size in mm             {spacing[0]:>8.4f}  {spacing[1]:>8.4f}  {spacing[2]:>8.4f}  {spacing[3]:>8.4f}')
-            print(f'!> phys dim in mm                 {phys_dim[0]:>8.4f}  {phys_dim[1]:>8.4f}  {phys_dim[2]:>8.4f}  {phys_dim[3]:>8.4f}')
-            print(f'!> origin in mm                   {origin[0]:>8.4f}  {origin[1]:>8.4f}  {origin[2]:>8.4f}  {origin[3]:>8.4f}')
-            print('!>')
-            print(f'!> Physical extent (mm):')
-            print(f'!>   min                          {phys_min[0]:>8.4f}  {phys_min[1]:>8.4f}  {phys_min[2]:>8.4f}  {phys_min[3]:>8.4f}')
-            print(f'!>   max                          {phys_max[0]:>8.4f}  {phys_max[1]:>8.4f}  {phys_max[2]:>8.4f}  {phys_max[3]:>8.4f}')
-            print('!>')
-            print(f'!> Direction matrix ({handedness}):')
-            print(f'!>   [{direction_matrix[0,0]:>7.4f}  {direction_matrix[0,1]:>7.4f}  {direction_matrix[0,2]:>7.4f}  {direction_matrix[0,3]:>7.4f}]')
-            print(f'!>   [{direction_matrix[1,0]:>7.4f}  {direction_matrix[1,1]:>7.4f}  {direction_matrix[1,2]:>7.4f}  {direction_matrix[1,3]:>7.4f}]')
-            print(f'!>   [{direction_matrix[2,0]:>7.4f}  {direction_matrix[2,1]:>7.4f}  {direction_matrix[2,2]:>7.4f}  {direction_matrix[2,3]:>7.4f}]')
-            print(f'!>   [{direction_matrix[3,0]:>7.4f}  {direction_matrix[3,1]:>7.4f}  {direction_matrix[3,2]:>7.4f}  {direction_matrix[3,3]:>7.4f}]')
-        print('!>')
-        print(f'!> Dimensionality                          {dim_str} (actual: {actual_ndim}D)')
-        print(f'!> Number of voxels                        {n_image_voxels:,}')
+            emit(f'!> off                            {"-":>8}  {"-":>8}  {"-":>8}  {"-":>8}')
+            emit(f'!> pos                            {position[0]:>8}  {position[1]:>8}  {position[2]:>8}  {position[3]:>8}')
+            emit(f'!> element size in mm             {spacing[0]:>8.4f}  {spacing[1]:>8.4f}  {spacing[2]:>8.4f}  {spacing[3]:>8.4f}')
+            emit(f'!> phys dim in mm                 {phys_dim[0]:>8.4f}  {phys_dim[1]:>8.4f}  {phys_dim[2]:>8.4f}  {phys_dim[3]:>8.4f}')
+            emit(f'!> origin in mm                   {origin[0]:>8.4f}  {origin[1]:>8.4f}  {origin[2]:>8.4f}  {origin[3]:>8.4f}')
+            emit('!>')
+            emit(f'!> Physical extent (mm):')
+            emit(f'!>   min                          {phys_min[0]:>8.4f}  {phys_min[1]:>8.4f}  {phys_min[2]:>8.4f}  {phys_min[3]:>8.4f}')
+            emit(f'!>   max                          {phys_max[0]:>8.4f}  {phys_max[1]:>8.4f}  {phys_max[2]:>8.4f}  {phys_max[3]:>8.4f}')
+            emit('!>')
+            emit(f'!> Direction matrix ({handedness}):')
+            emit(f'!>   [{direction_matrix[0,0]:>7.4f}  {direction_matrix[0,1]:>7.4f}  {direction_matrix[0,2]:>7.4f}  {direction_matrix[0,3]:>7.4f}]')
+            emit(f'!>   [{direction_matrix[1,0]:>7.4f}  {direction_matrix[1,1]:>7.4f}  {direction_matrix[1,2]:>7.4f}  {direction_matrix[1,3]:>7.4f}]')
+            emit(f'!>   [{direction_matrix[2,0]:>7.4f}  {direction_matrix[2,1]:>7.4f}  {direction_matrix[2,2]:>7.4f}  {direction_matrix[2,3]:>7.4f}]')
+            emit(f'!>   [{direction_matrix[3,0]:>7.4f}  {direction_matrix[3,1]:>7.4f}  {direction_matrix[3,2]:>7.4f}  {direction_matrix[3,3]:>7.4f}]')
+        emit('!>')
+        emit(f'!> Dimensionality                          {dim_str} (actual: {actual_ndim}D)')
+        emit(f'!> Number of voxels                        {n_image_voxels:,}')
         
         # Pre-format dimension-dependent labels for proper alignment
         voxel_vol_label = f'Voxel volume (mm^{actual_ndim})'
         phys_vol_label = f'Total physical volume (mm^{actual_ndim})'
-        print(f'!> {voxel_vol_label:<41} {voxel_volume:.6f}')
-        print(f'!> {phys_vol_label:<41} {total_physical_volume:.2f}')
+        emit(f'!> {voxel_vol_label:<41} {voxel_volume:.6f}')
+        emit(f'!> {phys_vol_label:<41} {total_physical_volume:.2f}')
         if actual_ndim == 3:
-            print(f'!> Total physical volume (cm^3)            {total_physical_volume/1000.0:.4f}')
-        print(f'!> Type of data                            {image.GetPixelIDTypeAsString()}')
-        print(f'!> Image min/max{stats_note:<28} {stats.GetMinimum():.2f} / {stats.GetMaximum():.2f}')
-        print(f'!> Image mean{stats_note:<30} {stats.GetMean():.2f}')
-        print(f'!> Image std dev{stats_note:<27} {stats.GetSigma():.2f}')
-        print(f'!> Total memory size                       {file_size:.1f} {size_names[size_unit_index]}')
-        print('!>')
-    
-    print(guard)
+            emit(f'!> Total physical volume (cm^3)            {total_physical_volume/1000.0:.4f}')
+        emit(f'!> Type of data                            {image.GetPixelIDTypeAsString()}')
+        emit(f'!> Image min/max{stats_note:<28} {stats.GetMinimum():.2f} / {stats.GetMaximum():.2f}')
+        emit(f'!> Image mean{stats_note:<30} {stats.GetMean():.2f}')
+        emit(f'!> Image std dev{stats_note:<27} {stats.GetSigma():.2f}')
+        emit(f'!> Total memory size                       {file_size:.1f} {size_names[size_unit_index]}')
+        emit('!>')
+
+    emit(guard)

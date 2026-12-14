@@ -19,7 +19,7 @@ def test_root_help_lists_the_pilot(run_installed_command, arguments):
     assert "Print standard label definitions" in result.stdout
     assert "check-labels" in result.stdout
     assert "resample-image" in result.stdout
-    assert "threshold-image" not in result.stdout
+    assert "threshold-image" in result.stdout
     assert result.stderr == ""
 
 
@@ -34,6 +34,7 @@ def test_version_reports_the_installed_version(run_installed_command):
     ("print-labels", "--echo {labels,colors16,colors128}"),
     ("check-labels", "--include-description"),
     ("resample-image", "--iso-resolution"),
+    ("threshold-image", "--json"),
 ])
 def test_selected_command_handles_its_own_help(run_installed_command, command, option):
     result = run_installed_command("ogo", command, "--help")
@@ -47,6 +48,7 @@ def test_selected_command_handles_its_own_help(run_installed_command, command, o
     ["unknown-command"],
     ["check-labels"],
     ["resample-image"],
+    ["threshold-image"],
     ["--unknown-option"],
     ["--quiet", "--verbose", "print-labels"],
     ["print-labels", "--quiet"],

@@ -83,8 +83,9 @@ GraphCuts executables and FEA solver tools require their own installation.
 Modernization pilot
 ===================
 
-The ``ogo-modernization`` branch currently installs only ``ogo``, with three
-migrated subcommands: ``print-labels``, ``check-labels``, and ``resample-image``.
+The ``ogo-modernization`` branch currently installs only ``ogo``, with four
+migrated subcommands: ``print-labels``, ``check-labels``, ``resample-image``, and
+``threshold-image``. Pilot acceptance remains a separate step.
 
 From the modernization checkout, use a separate pilot environment:
 
@@ -114,8 +115,19 @@ Resample a 3D CT image or segmentation with explicit output permission:
     ogo resample-image input.nii.gz output.nii.gz --iso-resolution 1.0 --image-type ct
     ogo resample-image mask.nii.gz resized-mask.nii.gz --image-type mask --overwrite
 
+Threshold an integer NIfTI image and report its metadata on stderr:
+
+.. code-block:: bash
+
+    ogo threshold-image input.nii.gz mask.nii.gz
+    ogo threshold-image input.nii.gz mask.nii.gz --lower 250 --upper 3000 --inside 1 --overwrite
+    ogo threshold-image input.nii.gz mask.nii.gz --json > threshold-config.json
+    ogo threshold-image --json threshold-config.json
+
+
 The operations can also be called from Python without ending the process. They
-raise errors to the caller, resampling emits standard logging diagnostics:
+raise errors to the caller; resampling and thresholding emit standard logging
+diagnostics:
 
 .. code-block:: python
 
@@ -129,6 +141,11 @@ raise errors to the caller, resampling emits standard logging diagnostics:
     from ogo.cli.IsotropicResampling import resample_image_file
 
     output = resample_image_file("input.nii.gz", "output.nii.gz", image_type="ct")
+
+    from ogo.cli.ImageThreshold import threshold_image, threshold_image_file
+
+    mask_path = threshold_image_file("input.nii.gz", "mask.nii.gz")
+    # threshold_image(image, ...) accepts a SimpleITK image and returns a new image.
 
 Development checks
 ==================
@@ -213,7 +230,7 @@ Command Line Apps
 =================
 
 The pilot exposes ``ogo print-labels``, ``ogo check-labels``, and
-``ogo resample-image``, described above.
+``ogo resample-image``, and ``ogo threshold-image``, described above.
 The table below lists historical commands for reference to the baseline installation. It is not
 the pilot's installed command catalog. To inspect the current catalog, run
 ``ogo --help``; use ``ogo <command> --help`` for a migrated command.
